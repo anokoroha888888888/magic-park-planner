@@ -242,6 +242,10 @@ textarea{padding:12px 14px;min-height:88px;resize:vertical}
 .tsbig{text-align:center;font-size:44px;font-weight:800;line-height:1.1}.tsbig small{font-size:16px;color:var(--accent);margin-left:6px}
 .tsrange{width:100%;height:36px;accent-color:var(--accent)}
 .tsq{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.tsq .chip{justify-content:center;padding-left:0;padding-right:0}
+.tbar{display:flex;align-items:center;gap:6px;margin-top:6px;padding:0 2px}
+.tbar .tbl{font-size:10px;color:var(--muted);font-weight:700;flex:none}
+.tbar input{flex:1;min-width:0;height:28px;margin:0;accent-color:var(--accent);touch-action:pan-y}
+.slot.pressing .plancard{transform:scale(.98);transition:transform .35s;border-color:var(--accent)}
 .dragh{flex:none;width:22px;align-self:stretch;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:18px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .dragh.off{font-size:12px;cursor:default;opacity:.7}
 .slot[data-pid]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -428,7 +432,7 @@ body.pdrag{cursor:grabbing}body.pdrag .slot:not(.dragging){transition:transform 
 #intro .t.on{opacity:1;transform:none}
 #intro .t b{display:block;font-size:min(30px,7.2vw);font-weight:800;letter-spacing:.05em;background:linear-gradient(90deg,#fff 0%,#ffe08a 30%,#fff 50%,#ffc4ea 70%,#fff 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 2.4s linear infinite}
 #intro .ipick{display:flex;gap:12px;justify-content:center;margin:16px auto 0;max-width:360px}
-#intro .ipick button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;border-radius:18px;border:1.5px solid rgba(255,231,163,.6);background:rgba(20,16,60,.55);color:#fff;font:inherit;font-size:22px;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#intro .ipick button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:18px 8px;min-height:96px;border-radius:18px;border:1.5px solid rgba(255,231,163,.6);background:rgba(20,16,60,.55);color:#fff;font:inherit;font-size:22px;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #intro .ipick button b{font-size:17px;letter-spacing:.12em;background:none;-webkit-text-fill-color:#ffe7a3;color:#ffe7a3;display:block;animation:none}
 #intro .ipick button small{font-size:11px;opacity:.8}
 #intro .ipick button[aria-pressed="true"]{border-color:#ffe7a3;box-shadow:0 0 18px rgba(255,220,140,.55)}
@@ -1114,12 +1118,12 @@ Object.assign(T.ja, {
   wMemo:"その他（アプリにないもの）", wMemoName:"メモ", wMemoHelp:"アプリのデータに見つからなかった行です。名前の打ちまちがいなら ✎ で選び直せます。", wSumM:" · その他 {m}",
   wHome:"乗りたい・食べたいメモを貼るだけ。地図と予定に使えます",
   wGroupHelp:"「絶叫系」「DPA」「シングルライダー」「子ども向け」「屋内」「お気に入り」と書くと、今いるパークの当てはまるものを全部拾います。1行に「、」で並べてもOKです。",
-  ipQ:"どちらのパークに行きますか？", pkLand:"ランド", pkSea:"シー", ipSkip:"画面のほかの所をタップすると、前回の{p}で開きます",
+  ipQ:"行くパークをタップしてください", pkLand:"ランド", pkSea:"シー", ipSkip:"画面のほかの所をタップすると、前回の{p}で開きます",
   chimeT:"時報の演出", chimeS:"アプリを開いているとき、毎時ちょうど（8時〜22時）に画面いっぱいの演出が出ます", chimeTry:"試してみる",
   chm8:"おはようございます。今日も楽しい一日を", chm10:"10時になりました。水分補給も忘れずに", chm12:"お昼の時間です。ご飯はどこにしますか？", chm15:"ひと休みしませんか？おやつの時間です",
   chm18:"夕方になりました。夜のパークの始まりです", chm20:"20時になりました。帰りの時間もチェック", chm22:"22時になりました。今日もおつかれさまでした", chmAny:"ちょうどの時間になりました",
-  tsHelp:"時刻を上下にスライドすると5分ずつ変わります。タップすると細かく選べます", tsL:"時刻を変える", tsNow:"今にする",
-  dragHelp:"を押したまま上下に動かすと並べ替え（カードの長押しでもOK）", dragDone:"順番を入れ替えました", dragLock:"時間が決まっている予定（ショー・パス・済み）は動かせません",
+  tsHelp:"予定の下のバーを左右に動かすと時刻が変わります（5分きざみ）。時刻をタップすると細かく選べます", tsL:"時刻を変える", tsNow:"今にする",
+  dragHelp:"予定を長押しして、そのまま上下に動かすと並べ替えられます", dragDone:"順番を入れ替えました", dragLock:"時間が決まっている予定（ショー・パス・済み）は動かせません",
   wsTodo:"まだ予定にしていない {n}", wsIn:"予定に入った {n}", wsDone:"済み {n}", wsOther:"{p} {n}", wpLand:"ランドのもの", wpSea:"シーのもの", wInTag:"今日の予定",
   wgTodo:"まだ予定にしていない", wgIn:"今日の予定に入っている", wgDone:"済み", wgOther:"{p}（パークを切り替えると予定にできます）", wLeft:"やりたいことのうち、まだ予定にしていないもの {n}件",
   wSum:"アトラクション {a} · お店 {r} · 食べたいもの {f}", wTapEdit:"✎ で直す・✓ で済みにする",
@@ -1229,12 +1233,12 @@ Object.assign(T.en, {
   wMemo:"Other (not in the app)", wMemoName:"Note", wMemoHelp:"These lines weren't found in the app's data. If a name is misspelt, tap ✎ to pick the right one.", wSumM:" · Other {m}",
   wHome:"Paste your ride & food notes. Used on the map and in plans",
   wGroupHelp:"Write \"thrill\", \"DPA\", \"single rider\", \"kids\", \"indoor\" or \"favorites\" to pick every match in this park. Several items on one line separated by commas work too.",
-  ipQ:"Which park are you visiting?", pkLand:"Disneyland", pkSea:"DisneySea", ipSkip:"Tap anywhere else to open {p} like last time",
+  ipQ:"Tap the park you're visiting", pkLand:"Disneyland", pkSea:"DisneySea", ipSkip:"Tap anywhere else to open {p} like last time",
   chimeT:"Hourly moment", chimeS:"While the app is open, a full-screen moment plays on the hour (8:00-22:00)", chimeTry:"Try it",
   chm8:"Good morning. Have a magical day", chm10:"It's 10:00. Remember to drink some water", chm12:"Lunch time. Where will you eat?", chm15:"Time for a break and a snack?",
   chm18:"Evening is here. The night park begins", chm20:"It's 20:00. Check your way home", chm22:"It's 22:00. Thanks for a great day", chmAny:"Right on the hour",
-  tsHelp:"Slide a time up or down to change it in 5 min steps, or tap it to pick", tsL:"Change time", tsNow:"Now",
-  dragHelp:"Hold and drag up or down to reorder (or long-press a card)", dragDone:"Order changed", dragLock:"Plans with a fixed time (shows, passes, done) can't be moved",
+  tsHelp:"Drag the bar under a plan left or right to change its time (5 min steps). Tap the time to pick", tsL:"Change time", tsNow:"Now",
+  dragHelp:"Long-press a plan, then drag it up or down to reorder", dragDone:"Order changed", dragLock:"Plans with a fixed time (shows, passes, done) can't be moved",
   wsTodo:"Not planned {n}", wsIn:"In plan {n}", wsDone:"Done {n}", wsOther:"{p} {n}", wpLand:"Disneyland", wpSea:"DisneySea", wInTag:"Today",
   wgTodo:"Not in the plan yet", wgIn:"In today's plan", wgDone:"Done", wgOther:"{p} (switch park to plan these)", wLeft:"Wish list items not planned yet: {n}",
   wSum:"Attractions {a} · Restaurants {r} · Things to eat {f}", wTapEdit:"✎ to fix · ✓ to mark done",
@@ -2807,7 +2811,7 @@ const PD = {slot: null, on: false, timer: 0, y0: 0, top0: 0, eat: false};
 function pdSlots(){ return PD.slot ? [...PD.slot.parentElement.querySelectorAll(".slot[data-pid]:not(.lock)")] : []; }
 function pdStart(){
   if (!PD.slot) return;
-  PD.on = true; PD.top0 = PD.slot.offsetTop; PD.slot.classList.add("dragging"); document.body.classList.add("pdrag");
+  PD.on = true; PD.top0 = PD.slot.offsetTop; PD.slot.classList.remove("pressing"); PD.slot.classList.add("dragging"); document.body.classList.add("pdrag");
   try { navigator.vibrate && navigator.vibrate(15); } catch(e){}
 }
 function pdMove(y){
@@ -2845,23 +2849,43 @@ function planReorder(ids){
   if (changed){ save(); toast(t("dragDone")); }
   render();
 }
-document.addEventListener("pointerdown", e => {
-  const slot = e.target.closest && e.target.closest(".slot[data-pid]");
-  if (!slot || slot.classList.contains("lock") || e.target.closest(".shiftbar,.tbtn") || e.button > 0) return;
-  PD.slot = slot; PD.on = false; PD.y0 = e.clientY; clearTimeout(PD.timer);
-  if (e.target.closest(".dragh")){ e.preventDefault(); pdStart(); }
-  else PD.timer = setTimeout(pdStart, 420);
-});
+function pdBegin(target, y, fromHandle){
+  const slot = target.closest && target.closest(".slot[data-pid]");
+  if (!slot || slot.classList.contains("lock") || target.closest(".tbtn,.tbar,.check,.iconbtn")) return false;
+  PD.slot = slot; PD.on = false; PD.y0 = y; clearTimeout(PD.timer);
+  slot.classList.add("pressing");
+  if (fromHandle) pdStart(); else PD.timer = setTimeout(pdStart, 380);
+  return true;
+}
+function pdCancelPress(){ clearTimeout(PD.timer); if (PD.slot) PD.slot.classList.remove("pressing"); PD.slot = null; }
+// mouse / pen
+document.addEventListener("pointerdown", e => { if (e.pointerType === "touch" || e.button > 0) return; if (pdBegin(e.target, e.clientY, !!e.target.closest(".dragh"))) { if (e.target.closest(".dragh")) e.preventDefault(); } });
 document.addEventListener("pointermove", e => {
-  if (!PD.slot) return;
-  if (!PD.on){ if (Math.abs(e.clientY - PD.y0) > 8){ clearTimeout(PD.timer); PD.slot = null; } return; }
+  if (e.pointerType === "touch" || !PD.slot) return;
+  if (!PD.on){ if (Math.abs(e.clientY - PD.y0) > 8) pdCancelPress(); return; }
   pdMove(e.clientY);
 });
-document.addEventListener("touchmove", e => { if (PD.on) e.preventDefault(); }, {passive: false});
-document.addEventListener("pointerup", pdEnd);
-document.addEventListener("pointercancel", pdEnd);
+document.addEventListener("pointerup", e => { if (e.pointerType !== "touch") pdEnd(); });
+// touch
+document.addEventListener("touchstart", e => { if (e.touches.length !== 1) return pdCancelPress(); pdBegin(e.target, e.touches[0].clientY, !!e.target.closest(".dragh")); }, {passive: true});
+document.addEventListener("touchmove", e => {
+  if (!PD.slot) return;
+  const y = e.touches[0].clientY;
+  if (!PD.on){ if (Math.abs(y - PD.y0) > 10) pdCancelPress(); return; }
+  e.preventDefault(); pdMove(y);
+}, {passive: false});
+document.addEventListener("touchend", () => { if (PD.on) pdEnd(); else pdCancelPress(); });
+document.addEventListener("touchcancel", () => { if (PD.on) pdEnd(); else pdCancelPress(); });
 document.addEventListener("click", e => { if (PD.eat){ e.preventDefault(); e.stopPropagation(); PD.eat = false; } }, true);
 document.addEventListener("contextmenu", e => { if (PD.on || (PD.slot && e.target.closest(".slot"))) e.preventDefault(); });
+function tbarShow(r){
+  const p = S.plans.find(x => x.id === r.dataset.tbar); if (!p) return;
+  const d = +r.value, slot = r.closest(".slot"), b = slot && slot.querySelector(".tbtn");
+  if (b && b.firstChild){ b.firstChild.nodeValue = fromMin(Math.max(0, Math.min(23*60 + 55, toMin(p.start) + d))); b.classList.toggle("tchg", !!d); const sm = b.querySelector("small"); if (sm) sm.textContent = d ? (d > 0 ? "+" : "−") + Math.abs(d) + t("min") : p.dur + t("min"); }
+  r.style.setProperty("--v", ((d + 120) / 240 * 100) + "%");
+}
+document.addEventListener("input", e => { if (e.target.dataset && e.target.dataset.tbar) tbarShow(e.target); });
+document.addEventListener("change", e => { const r = e.target; if (!(r.dataset && r.dataset.tbar)) return; const d = +r.value; if (d) shiftPlan(r.dataset.tbar, d); else render(); });
 /* v27: change a plan's time by sliding on it (5 min per step) or tapping it for a quick picker */
 const TS = {el: null, id: null, y0: 0, base: 0, d: 0, on: false};
 const TS_STEP = 16;
@@ -2924,7 +2948,7 @@ function viewPlan(){
           ${isNow?`<span class="pill" style="margin-top:4px">${t("nowOn")}</span>`:""}
         </button>
         ${f?`<button class="iconbtn" data-act="navto" data-id="${f.id}" aria-label="${t("navStart")}">${I.nav}</button>`:""}
-      </div></div></div>`;
+      </div>${p.done ? "" : `<div class="tbar"><span class="tbl">−2h</span><input type="range" min="-120" max="120" step="5" value="0" data-tbar="${p.id}" aria-label="${t("tsL")}"><span class="tbl">+2h</span></div>`}</div></div>`;
   }
   const memo = S.dayMemo[today()+S.park] || "";
   const wl = wishList(), pf = new Set(ps.map(p => p.fid)), wLeft = wl.filter(w => w.k === "fac" && fac(w.id) && parkOf(fac(w.id)) === S.park && !w.done && !pf.has(w.id)).length;
@@ -3504,7 +3528,7 @@ function intro(done, force){
     if (p > .45){ c.save(); c.translate(W/2, water - h*.8); c.rotate(now/3000); c.globalAlpha = .08*Math.min(1,(p-.45)*4);
       for (let i=0;i<10;i++){ c.rotate(Math.PI/5); c.fillStyle = "#fff4c8"; c.beginPath(); c.moveTo(0,0); c.lineTo(-18, -Math.max(W,H)); c.lineTo(18, -Math.max(W,H)); c.fill(); } c.restore(); }
     c.globalAlpha = 1;
-    if (p > .55) $("#introT").classList.add("on");
+    if (now - t0 > 500) $("#introT").classList.add("on");
     if (!finished && now - t0 < 40000) requestAnimationFrame(draw);
   }
   function finish(){ if (finished) return; finished = true; S.introCount++; save(); el.classList.add("out"); setTimeout(()=>{ el.hidden = true; done(); }, 600); }

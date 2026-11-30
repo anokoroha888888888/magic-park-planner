@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>window.MPP_WEB=1</script>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
 <title>Magic Park Planner</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -234,6 +235,19 @@ textarea{padding:12px 14px;min-height:88px;resize:vertical}
 .slot.now .body::before{animation:nowPulse 1.6s ease-in-out infinite}
 @keyframes nowPulse{0%,100%{box-shadow:0 0 0 0 var(--accent-soft)}50%{box-shadow:0 0 0 8px var(--accent-soft)}}
 .plancard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:10px;display:flex;gap:8px;align-items:center}
+.slot .tbtn{display:block;width:100%;background:none;border:0;color:inherit;font:inherit;font-weight:800;text-align:right;padding:12px 0 6px;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:10px;position:relative}
+.slot .tbtn .tgrip{display:block;font-style:normal;font-weight:500;font-size:12px;color:var(--muted);margin-top:2px}
+.slot .tbtn.sliding{background:var(--accent);color:#fff;padding-right:4px}.slot .tbtn.sliding small,.slot .tbtn.sliding .tgrip{color:#fff}
+.slot .tbtn.tchg{color:var(--accent)}
+.tsbig{text-align:center;font-size:44px;font-weight:800;line-height:1.1}.tsbig small{font-size:16px;color:var(--accent);margin-left:6px}
+.tsrange{width:100%;height:36px;accent-color:var(--accent)}
+.tsq{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.tsq .chip{justify-content:center;padding-left:0;padding-right:0}
+.dragh{flex:none;width:22px;align-self:stretch;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:18px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.dragh.off{font-size:12px;cursor:default;opacity:.7}
+.slot[data-pid]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.slot.dragging{position:relative;z-index:5;transition:none}.slot.dragging .plancard{box-shadow:0 10px 28px rgba(0,0,0,.28);border-color:var(--accent);transform:scale(1.02)}
+body.pdrag{cursor:grabbing}body.pdrag .slot:not(.dragging){transition:transform .15s}
+.draghelp{margin:0 0 6px}
 .plancard .txt{text-align:left;background:none;border:0;padding:4px 0}
 .slot.done .plancard b{text-decoration:line-through;color:var(--muted)}
 .check{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none}
@@ -373,10 +387,13 @@ textarea{padding:12px 14px;min-height:88px;resize:vertical}
 .tab[aria-current="page"]::before{content:"";position:absolute;top:6px;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);left:calc(50% + 14px)}
 
 /* ---------- sheet / toast / guide ---------- */
-.overlay{position:fixed;inset:0;z-index:40;background:rgba(10,8,24,.45);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .25s ease}
+.overlay{position:fixed;inset:0;z-index:40;background:rgba(10,8,24,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .25s ease}
 .sheet{background:var(--surface);width:100%;max-width:560px;max-height:88%;overflow:auto;border-radius:24px 24px 0 0;padding:20px max(18px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px;box-sizing:border-box;animation:sheetUp .38s cubic-bezier(.2,.9,.25,1)}
 @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
 @keyframes fadeIn{from{opacity:0}}
+.wstate{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}.wstate span{padding:3px 10px;border-radius:999px;background:var(--line);font-weight:700}.wstate .ws0{background:var(--accent);color:#fff}
+.wgh{margin:12px 0 4px;font-weight:700;color:var(--muted)}.pill.wpin{margin-left:6px;font-size:11px;vertical-align:middle}.wpin+small{display:block}
+.wleft{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;box-sizing:border-box;padding:10px 14px;margin:0 0 12px;border-radius:14px;border:1.5px dashed var(--line);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}.wleft b{white-space:nowrap;color:var(--accent)}
 .sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;max-width:calc(100% - 32px);box-sizing:border-box;box-shadow:var(--shadow);transform:translateX(-50%);animation:toastIn .45s cubic-bezier(.3,1.5,.5,1)}
 @keyframes toastIn{from{transform:translate(-50%,30px) scale(.8);opacity:0}}
@@ -391,11 +408,32 @@ textarea{padding:12px 14px;min-height:88px;resize:vertical}
 .guide .tw{position:absolute;color:var(--gold);font-size:14px;animation:twinkle 2.6s ease-in-out infinite}
 
 /* ---------- intro ---------- */
+.chime{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 50%,rgba(60,40,120,.78),rgba(10,8,30,.86) 70%);animation:fadeIn .35s ease;transition:opacity .6s;cursor:pointer}
+.chime.sea{background:radial-gradient(circle at 50% 50%,rgba(20,90,120,.78),rgba(4,24,44,.88) 70%)}
+.chime.out{opacity:0}
+.chime .chring{position:absolute;left:50%;top:50%;width:20vmin;height:20vmin;margin:-10vmin;border-radius:50%;border:3px solid rgba(255,231,163,.8);animation:chRing 1.6s ease-out forwards}
+.chime.sea .chring{border-color:rgba(170,230,255,.85)}
+.chime i{position:absolute;left:50%;top:50%;font-style:normal;color:#ffe7a3;font-size:calc(22px * var(--s));text-shadow:0 0 12px rgba(255,220,140,.9);transform:translate(-50%,-50%);animation:chFly 2.6s cubic-bezier(.15,.8,.3,1) var(--d) forwards}
+.chime.sea i{color:#e6f7ff;text-shadow:0 0 12px rgba(150,225,255,.9)}
+.chime .chtx{position:relative;text-align:center;color:#fff;animation:chPop .7s cubic-bezier(.2,1.4,.4,1)}
+.chime .chtx b{display:block;font-size:min(22vw,96px);font-weight:800;line-height:1;letter-spacing:.04em;font-variant-numeric:tabular-nums;text-shadow:0 0 24px rgba(255,220,140,.8)}
+.chime.sea .chtx b{text-shadow:0 0 24px rgba(150,225,255,.9)}
+.chime .chtx span{display:block;margin-top:10px;font-size:16px;font-weight:700;padding:0 24px}
+@keyframes chRing{to{transform:scale(7);opacity:0}}
+@keyframes chFly{0%{transform:translate(-50%,-50%) rotate(var(--a)) translateY(0) scale(.3);opacity:0}15%{opacity:1}100%{transform:translate(-50%,-50%) rotate(calc(var(--a) + 120deg)) translateY(calc(var(--r) * -1)) scale(1);opacity:0}}
+@keyframes chPop{from{transform:scale(.6);opacity:0}}
 #intro{position:fixed;inset:0;z-index:80;background:#07061a;transition:opacity .6s}
 #intro canvas{position:absolute;inset:0;width:100%;height:100%}
 #intro .t{position:absolute;left:0;right:0;bottom:16%;text-align:center;color:#fff;padding:0 16px;opacity:0;transition:opacity .9s,transform .9s;transform:translateY(14px)}
 #intro .t.on{opacity:1;transform:none}
-#intro .t b{display:block;font-size:30px;font-weight:800;letter-spacing:.05em;background:linear-gradient(90deg,#fff 0%,#ffe08a 30%,#fff 50%,#ffc4ea 70%,#fff 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 2.4s linear infinite}
+#intro .t b{display:block;font-size:min(30px,7.2vw);font-weight:800;letter-spacing:.05em;background:linear-gradient(90deg,#fff 0%,#ffe08a 30%,#fff 50%,#ffc4ea 70%,#fff 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 2.4s linear infinite}
+#intro .ipick{display:flex;gap:12px;justify-content:center;margin:16px auto 0;max-width:360px}
+#intro .ipick button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;border-radius:18px;border:1.5px solid rgba(255,231,163,.6);background:rgba(20,16,60,.55);color:#fff;font:inherit;font-size:22px;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#intro .ipick button b{font-size:17px;letter-spacing:.12em;background:none;-webkit-text-fill-color:#ffe7a3;color:#ffe7a3;display:block;animation:none}
+#intro .ipick button small{font-size:11px;opacity:.8}
+#intro .ipick button[aria-pressed="true"]{border-color:#ffe7a3;box-shadow:0 0 18px rgba(255,220,140,.55)}
+#intro .ipick button:active{transform:scale(.96)}
+#intro .t em{display:block;font-style:normal;font-size:11px;opacity:.6;margin-top:12px}
 #intro .t span{display:block;margin-top:6px;font-size:12px;opacity:.7;letter-spacing:.1em}
 #intro.out{opacity:0;pointer-events:none}
 
@@ -687,7 +725,8 @@ details.more[open]>summary{color:var(--ink)}
 <meta property="og:site_name" content="Magic Park Planner">
 <meta property="og:title" content="Magic Park Planner（非公式）パークの1日をもっとラクに">
 <meta property="og:description" content="東京ディズニーランド・シーの1日をプランする、個人が作った非公式アプリ。やりたいことを貼るだけで予定の下書き、混雑予想と立ち回り、待ち時間スクショから今すぐ行く場所。スマホのブラウザで無料で使えます。">
-<meta property="og:image" content="ogp.png">
+<meta property="og:url" content="https://ryuspec.github.io/magic-park-planner/">
+<meta property="og:image" content="https://ryuspec.github.io/magic-park-planner/ogp.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -698,7 +737,7 @@ details.more[open]>summary{color:var(--ink)}
   <main id="view"></main>
   <div class="tabbar"><nav id="tabs" aria-label="menu"></nav></div>
 </div>
-<div id="intro" hidden><canvas id="introCanvas"></canvas><div class="t" id="introT"><b>Magic Park Planner</b><span id="introTap"></span></div></div>
+<div id="intro" hidden><canvas id="introCanvas"></canvas><div class="t" id="introT"><b>Magic Park Planner</b><span id="introTap"></span><div class="ipick" id="introPick"><button type="button" data-ip="land">🏰 <b>LAND</b><small></small></button><button type="button" data-ip="sea">🌊 <b>SEA</b><small></small></button></div><em id="introSkip"></em></div></div>
 <div id="layer"></div>
 <div class="fxlayer" id="fxl" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -989,7 +1028,7 @@ Object.assign(T.ja, {
   nTest:"テスト通知を送る", nTestMsg:"テスト通知です。予定の時間が近づくと、このようにお知らせします。",
   nWalk:"出発の時間をお知らせ", nWalkSub:"前の予定の場所から歩く時間を地図で計算して、遅れないように知らせます。",
   walkMsg:"そろそろ移動しましょう。「{n}」まで歩いて約{w}分です", nList:"今日のお知らせ予定", nEmpty:"今日のお知らせはまだありません。予定を追加するとここに並びます。",
-  nClosed:"アプリを閉じていると通知は届きません。閉じていても知らせてほしいときは、下のボタンでスマホのカレンダーに登録してください（アラーム付き）。",
+  nClosed:"アプリを閉じていると通知は届きません。パークにいる間は、アプリを開いたままにしておくと確実です。",
   nCal:"カレンダーに登録（アラーム付き）",
   ocrLoad:"読み取りの準備中…（初回だけ数MBのデータを読み込みます）", ocrRun:"この端末で文字を読み取り中… {p}%",
   noImg:"画像はこの端末の中で読み取ります（外部に送りません）。初回だけ読み取り用のデータ（数MB）を読み込みます。",
@@ -1004,7 +1043,7 @@ Object.assign(T.en, {
   nTest:"Send a test notification", nTestMsg:"This is a test. You'll get alerts like this before your plans.",
   nWalk:"Tell me when to start walking", nWalkSub:"Uses the map to work out the walk from your previous plan so you arrive on time.",
   walkMsg:"Time to head out. {n} is about {w} min on foot", nList:"Today's alerts", nEmpty:"No alerts today yet. Add plans and they show up here.",
-  nClosed:"Alerts don't arrive while the app is closed. To be reminded anyway, add your plans to your phone's calendar with alarms below.",
+  nClosed:"Alerts don't arrive while the app is closed. In the park, keep the app open to be sure.",
   nCal:"Add to calendar (with alarms)",
   ocrLoad:"Getting ready… (the first time downloads a few MB)", ocrRun:"Reading text on this device… {p}%",
   noImg:"Images are read on this device and never sent anywhere. The first time downloads a few MB of reading data.",
@@ -1075,6 +1114,14 @@ Object.assign(T.ja, {
   wMemo:"その他（アプリにないもの）", wMemoName:"メモ", wMemoHelp:"アプリのデータに見つからなかった行です。名前の打ちまちがいなら ✎ で選び直せます。", wSumM:" · その他 {m}",
   wHome:"乗りたい・食べたいメモを貼るだけ。地図と予定に使えます",
   wGroupHelp:"「絶叫系」「DPA」「シングルライダー」「子ども向け」「屋内」「お気に入り」と書くと、今いるパークの当てはまるものを全部拾います。1行に「、」で並べてもOKです。",
+  ipQ:"どちらのパークに行きますか？", pkLand:"ランド", pkSea:"シー", ipSkip:"画面のほかの所をタップすると、前回の{p}で開きます",
+  chimeT:"時報の演出", chimeS:"アプリを開いているとき、毎時ちょうど（8時〜22時）に画面いっぱいの演出が出ます", chimeTry:"試してみる",
+  chm8:"おはようございます。今日も楽しい一日を", chm10:"10時になりました。水分補給も忘れずに", chm12:"お昼の時間です。ご飯はどこにしますか？", chm15:"ひと休みしませんか？おやつの時間です",
+  chm18:"夕方になりました。夜のパークの始まりです", chm20:"20時になりました。帰りの時間もチェック", chm22:"22時になりました。今日もおつかれさまでした", chmAny:"ちょうどの時間になりました",
+  tsHelp:"時刻を上下にスライドすると5分ずつ変わります。タップすると細かく選べます", tsL:"時刻を変える", tsNow:"今にする",
+  dragHelp:"を押したまま上下に動かすと並べ替え（カードの長押しでもOK）", dragDone:"順番を入れ替えました", dragLock:"時間が決まっている予定（ショー・パス・済み）は動かせません",
+  wsTodo:"まだ予定にしていない {n}", wsIn:"予定に入った {n}", wsDone:"済み {n}", wsOther:"{p} {n}", wpLand:"ランドのもの", wpSea:"シーのもの", wInTag:"今日の予定",
+  wgTodo:"まだ予定にしていない", wgIn:"今日の予定に入っている", wgDone:"済み", wgOther:"{p}（パークを切り替えると予定にできます）", wLeft:"やりたいことのうち、まだ予定にしていないもの {n}件",
   wSum:"アトラクション {a} · お店 {r} · 食べたいもの {f}", wTapEdit:"✎ で直す・✓ で済みにする",
   wFrom:"「{g}」から", wDone:"済みにする", wEditL:"直す", wSrc:"読み取った文：", wKind:"種類", wWhichFac:"どのアトラクション？", wWhichRest:"どのお店？",
   wNote:"メモ（なくてもOK）", wDish:"食べたいもの（なくてもOK）", wFoodName:"食べたいもの", wFoodHint:"タップで直す・お店をつなぐ",
@@ -1092,7 +1139,7 @@ Object.assign(T.ja, {
   wEmpty:"まだ何もありません。上に書くか貼り付けてください。", wFac:"アトラクション", wRest:"お店", wFood:"食べたいもの",
   wFoodNote:"売っている場所や期間は日によって変わるので、公式アプリで確認してください。", wAdded:"{n}件を拾い出しました",
   wPlanT:"このリストで今日の予定を作る", wPlanSub:"今いるパークのアトラクションを、歩く距離が短い順に並べます。お店があればお昼に入れます。",
-  wSkipped:"時間が足りず入らなかったもの：{n}", wProg:"今日の予定に入っているもの {d}/{n}", wEats:"食べ物・グッズなど {n}件", wClose:"閉じる",
+  wSkipped:"時間が足りず入らなかったもの：{n}", wProg:"予定に入った・済み {d}/{n}（このパーク）", wEats:"食べ物・グッズなど {n}件", wClose:"閉じる",
   f_dpa:"💳 プレミアアクセス", f_sr:"🧍 シングルライダー",
   bDpa:"プレミアアクセス", bDpaShow:"有料の鑑賞席", bDpaFrom:"{d}からプレミアアクセス", bSR:"シングルライダー",
   pbDpa:"有料（ディズニー・プレミアアクセス）で、乗る時間を決めて短い待ち時間で乗れます。公式アプリで買えます。売り切れることもあります。",
@@ -1182,6 +1229,14 @@ Object.assign(T.en, {
   wMemo:"Other (not in the app)", wMemoName:"Note", wMemoHelp:"These lines weren't found in the app's data. If a name is misspelt, tap ✎ to pick the right one.", wSumM:" · Other {m}",
   wHome:"Paste your ride & food notes. Used on the map and in plans",
   wGroupHelp:"Write \"thrill\", \"DPA\", \"single rider\", \"kids\", \"indoor\" or \"favorites\" to pick every match in this park. Several items on one line separated by commas work too.",
+  ipQ:"Which park are you visiting?", pkLand:"Disneyland", pkSea:"DisneySea", ipSkip:"Tap anywhere else to open {p} like last time",
+  chimeT:"Hourly moment", chimeS:"While the app is open, a full-screen moment plays on the hour (8:00-22:00)", chimeTry:"Try it",
+  chm8:"Good morning. Have a magical day", chm10:"It's 10:00. Remember to drink some water", chm12:"Lunch time. Where will you eat?", chm15:"Time for a break and a snack?",
+  chm18:"Evening is here. The night park begins", chm20:"It's 20:00. Check your way home", chm22:"It's 22:00. Thanks for a great day", chmAny:"Right on the hour",
+  tsHelp:"Slide a time up or down to change it in 5 min steps, or tap it to pick", tsL:"Change time", tsNow:"Now",
+  dragHelp:"Hold and drag up or down to reorder (or long-press a card)", dragDone:"Order changed", dragLock:"Plans with a fixed time (shows, passes, done) can't be moved",
+  wsTodo:"Not planned {n}", wsIn:"In plan {n}", wsDone:"Done {n}", wsOther:"{p} {n}", wpLand:"Disneyland", wpSea:"DisneySea", wInTag:"Today",
+  wgTodo:"Not in the plan yet", wgIn:"In today's plan", wgDone:"Done", wgOther:"{p} (switch park to plan these)", wLeft:"Wish list items not planned yet: {n}",
   wSum:"Attractions {a} · Restaurants {r} · Things to eat {f}", wTapEdit:"✎ to fix · ✓ to mark done",
   wFrom:"from \"{g}\"", wDone:"Mark done", wEditL:"Edit", wSrc:"Read from: ", wKind:"Type", wWhichFac:"Which attraction?", wWhichRest:"Which restaurant?",
   wNote:"Note (optional)", wDish:"What to eat (optional)", wFoodName:"What to eat", wFoodHint:"Tap to fix or link a restaurant",
@@ -1199,7 +1254,7 @@ Object.assign(T.en, {
   wEmpty:"Nothing yet. Write or paste above.", wFac:"Attractions", wRest:"Restaurants", wFood:"Things to eat",
   wFoodNote:"Where and when these are sold changes, so check the official app.", wAdded:"Picked out {n}",
   wPlanT:"Make today's plan from this list", wPlanSub:"Orders this park's attractions to keep walking short, with lunch at your restaurant if you listed one.",
-  wSkipped:"Didn't fit in time: {n}", wProg:"In today's plan: {d}/{n}", wEats:"{n} food, goods and more", wClose:"Close",
+  wSkipped:"Didn't fit in time: {n}", wProg:"Planned or done: {d}/{n} (this park)", wEats:"{n} food, goods and more", wClose:"Close",
   f_dpa:"💳 Premier Access", f_sr:"🧍 Single rider",
   bDpa:"Premier Access", bDpaShow:"Paid viewing area", bDpaFrom:"Premier Access from {d}", bSR:"Single rider",
   pbDpa:"With paid Disney Premier Access you pick a time and ride with a short wait. Buy it in the official app; it can sell out.",
@@ -1249,7 +1304,23 @@ Object.assign(T.en, {
   offTightT:"Some moves may be tight.", offTight:"{a} then {b}: about {w} min on foot", offPlanOk:"Your {n} plans look doable, including walking time.",
   offNext:"Picks from your taste and distance.", offMore:"For detailed advice, open the page on claude.ai and the AI will answer."
 });
-const t = (k, v={}) => (T[S.lang][k] ?? (S.lang==="ko" ? T.en[k] : undefined) ?? T.ja[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n]);
+// Public web release (no claude.ai): no AI and no sync, so say what it really does and don't point to a private link.
+const WEB = !!window.MPP_WEB;
+if (WEB){
+  Object.assign(T.ja, {
+    hi_ai:"💬 かんたん相談", aiTitle:"かんたん相談", aiChip:"相談", aiAskSolo:"ひとり旅の相談をする",
+    aiHome:"次どこ行く？の答えを、好みと近さから", aiOffline:"今の予定・好み・近さ・時間帯から、この端末の中でおすすめを出します。待ち時間のリアルタイム情報は持っていません。",
+    aiNote:"答えは目安です。待ち時間や運営状況、身長制限などは公式アプリや現地のキャストで確かめてください。",
+    offMore:"", syncOff:"予定やお気に入りは、このブラウザの中だけに保存しています。"
+  });
+  Object.assign(T.en, {
+    hi_ai:"💬 Quick advice", aiTitle:"Quick advice", aiChip:"Advice", aiAskSolo:"Get advice for going solo",
+    aiHome:"What next? Picks from your taste and distance", aiOffline:"Picks worked out on this device from your plan, taste, distance and the time. It has no live wait times.",
+    aiNote:"Answers are only a guide. Check wait times, operations and height limits in the official app or with cast members.",
+    offMore:"", syncOff:"Plans and favorites are saved in this browser only."
+  });
+}
+const t =(k, v={}) => (T[S.lang][k] ?? (S.lang==="ko" ? T.en[k] : undefined) ?? T.ja[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n]);
 const pad = n => String(n).padStart(2, "0");
 const today = () => { const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
 const toMin = s => { const [h,m]=s.split(":").map(Number); return h*60+m; };
@@ -2247,8 +2318,13 @@ function wishHtml(){
   const tools = i => `<button class="iconbtn wck ${W[i].done ? "on" : ""}" data-act="wishdone" data-id="${i}" aria-pressed="${!!W[i].done}" aria-label="${t("wDone")}">${W[i].done ? "✅" : "✓"}</button><button class="iconbtn" data-act="wishedit" data-id="${i}" aria-label="${t("wEditL")}">✎</button>`;
   const here = hereOf(), gname = g => t("mf_" + g).replace(/^\S+\s/, "");
   let h = `<div class="wsum small"><b>${t("wSum", {a: facs.length, r: rests.length, f: foods.length})}${goods.length ? t("wSumG", {g: goods.length}) : ""}${memos.length ? t("wSumM", {m: memos.length}) : ""}</b><span class="muted">${t("wTapEdit")}</span></div>`;
-  if (facs.length) h += `<h3>🎢 ${t("wFac")} <small class="muted">${facs.length}</small></h3>` + facs.map(({w, i}) => { if (i === wEdit) return wishEditForm(w, i); const f = fac(w.id), other = parkOf(f) !== S.park, inPlan = planned.has(f.id), done = w.done;
-    return `<div class="wrow ${done ? "ok" : inPlan ? "done" : ""}"><button class="txt grow" data-act="detail" data-id="${f.id}"><b>${inPlan ? "🗓 " : ""}${esc(fname(f))}</b><small class="muted">${other ? `<b class="otherpark">${t(parkOf(f) === "land" ? "impLand" : "impSea")}</b> ` : `${esc(aname(f.a))} · 🚶${t("walkS", {n: route(here, f.id).min})}`}${w.note ? " · 📝" + esc(w.note) : ""}${fromTag(w)}${w.g ? ` · <span class="wg">${t("wFrom", {g: gname(w.g)})}</span>` : ""}</small>${passBadges(f) ? `<span class="pbs">${passBadges(f)}</span>` : ""}</button>${other ? "" : `<button class="iconbtn" data-act="navto" data-id="${f.id}" aria-label="${t("navStart")}">${I.nav}</button>`}${tools(i)}</div>`; }).join("");
+  const fst = o => { const f = fac(o.w.id); return parkOf(f) !== S.park ? 3 : o.w.done ? 2 : planned.has(f.id) ? 1 : 0; };
+  const fg = [0, 1, 2, 3].map(k => facs.filter(o => fst(o) === k)), op = t(S.park === "land" ? "wpSea" : "wpLand");
+  if (facs.length) h += `<div class="wstate small"><span class="ws0">${t("wsTodo", {n: fg[0].length})}</span><span>🗓 ${t("wsIn", {n: fg[1].length})}</span>${fg[2].length ? `<span>✅ ${t("wsDone", {n: fg[2].length})}</span>` : ""}${fg[3].length ? `<span>${t("wsOther", {p: op, n: fg[3].length})}</span>` : ""}</div>`;
+  const facRow = ({w, i}) => { if (i === wEdit) return wishEditForm(w, i); const f = fac(w.id), other = parkOf(f) !== S.park, inPlan = planned.has(f.id), done = w.done;
+    return `<div class="wrow ${done ? "ok" : inPlan ? "done" : ""}"><button class="txt grow" data-act="detail" data-id="${f.id}"><b>${esc(fname(f))}</b>${inPlan && !done ? `<span class="pill wpin">🗓 ${t("wInTag")}</span>` : ""}<small class="muted">${other ? `<b class="otherpark">${t(parkOf(f) === "land" ? "wpLand" : "wpSea")}</b> ` : `${esc(aname(f.a))} · 🚶${t("walkS", {n: route(here, f.id).min})}`}${w.note ? " · 📝" + esc(w.note) : ""}${fromTag(w)}${w.g ? ` · <span class="wg">${t("wFrom", {g: gname(w.g)})}</span>` : ""}</small>${passBadges(f) ? `<span class="pbs">${passBadges(f)}</span>` : ""}</button>${other ? "" : `<button class="iconbtn" data-act="navto" data-id="${f.id}" aria-label="${t("navStart")}">${I.nav}</button>`}${tools(i)}</div>`; };
+  const ghead = ["wgTodo", "wgIn", "wgDone", "wgOther"];
+  if (facs.length) h += `<h3>🎢 ${t("wFac")} <small class="muted">${facs.length}</small></h3>` + fg.map((g, k) => g.length ? `<p class="wgh small">${t(ghead[k], {p: op})}</p>` + g.map(facRow).join("") : "").join("");
   if (rests.length) h += `<h3>🍴 ${t("wRest")}</h3>` + rests.map(({w, i}) => { if (i === wEdit) return wishEditForm(w, i); const x = SVC[w.park].find(y => y.id === w.id); if (!x) return ""; const other = w.park !== S.park;
     return `<div class="wrow ${w.done ? "ok" : ""}"><button class="txt grow" data-act="wishedit" data-id="${i}"><b>${esc(svcName(x))}</b><small class="muted">${w.dish ? "🍽 " + esc(w.dish) + " · " : ""}${other ? `<b class="otherpark">${t(w.park === "land" ? "impLand" : "impSea")}</b>` : (x.g ? esc(S.lang === "ja" ? x.g[0] : x.g[1]) + " · 🚶" + t("walkS", {n: route(here, "svc:" + x.id).min}) : "")}</small></button>${other ? "" : `<button class="iconbtn" data-act="navsvc" data-id="svc:${x.id}" aria-label="${t("navStart")}">${I.nav}</button>`}${tools(i)}</div>`; }).join("");
   if (foods.length) h += `<h3>🍡 ${t("wFood")}</h3>` + foods.map(({w, i}) => i === wEdit ? wishEditForm(w, i) : `<div class="wrow wfrow ${w.done ? "ok" : ""}"><button class="txt grow" data-act="wishedit" data-id="${i}"><b>${esc(w.text)}</b><small class="muted">${t("wFoodHint")}${fromTag(w)}</small></button>${tools(i)}</div>`).join("") + `<p class="small muted">${t("wFoodNote")}</p>`;
@@ -2725,16 +2801,121 @@ function goNear(kind, fromHere){
 }
 
 /* ---------- plan ---------- */
+/* v26: press and drag to reorder today's plans. Plans swap time slots; shows, passes and done plans stay put. */
+function planLocked(p){ const f = p.fid ? fac(p.fid) : null; return !!(p.done || p.pass || (f && f.k === "show")); }
+const PD = {slot: null, on: false, timer: 0, y0: 0, top0: 0, eat: false};
+function pdSlots(){ return PD.slot ? [...PD.slot.parentElement.querySelectorAll(".slot[data-pid]:not(.lock)")] : []; }
+function pdStart(){
+  if (!PD.slot) return;
+  PD.on = true; PD.top0 = PD.slot.offsetTop; PD.slot.classList.add("dragging"); document.body.classList.add("pdrag");
+  try { navigator.vibrate && navigator.vibrate(15); } catch(e){}
+}
+function pdMove(y){
+  const me = PD.slot, list = pdSlots();
+  for (const o of list){
+    if (o === me) continue;
+    const r = o.getBoundingClientRect(), mid = r.top + r.height / 2, before = me.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING;
+    if (before && y > mid) o.after(me); else if (!before && y < mid) o.before(me);
+  }
+  me.style.transform = `translateY(${y - PD.y0 - (me.offsetTop - PD.top0)}px)`;
+  const tm = planReorderTimes(list.map(x => x.dataset.pid));
+  for (const o of list){ const b = o.querySelector(".tbtn"); if (b && b.firstChild && tm[o.dataset.pid]){ const p = S.plans.find(x => x.id === o.dataset.pid); b.firstChild.nodeValue = tm[o.dataset.pid]; b.classList.toggle("tchg", !!p && p.start !== tm[o.dataset.pid]); } }
+  if (y < 90) scrollBy(0, -10); else if (y > innerHeight - 110) scrollBy(0, 10);
+}
+function pdEnd(){
+  clearTimeout(PD.timer);
+  if (PD.on){
+    const ids = pdSlots().map(x => x.dataset.pid);
+    PD.slot.style.transform = ""; PD.slot.classList.remove("dragging"); document.body.classList.remove("pdrag");
+    PD.eat = true; setTimeout(() => PD.eat = false, 350);
+    planReorder(ids);
+  }
+  PD.slot = null; PD.on = false;
+}
+function planReorderTimes(ids){
+  const ps = ids.map(id => S.plans.find(p => p.id === id)).filter(Boolean);
+  const slots = ps.map(p => toMin(p.start)).sort((a, b) => a - b), out = {};
+  let prevEnd = -1;
+  ps.forEach((p, i) => { const st = Math.max(slots[i], prevEnd); out[p.id] = fromMin(st); prevEnd = st + p.dur; });
+  return out;
+}
+function planReorder(ids){
+  const tm = planReorderTimes(ids); let changed = false;
+  for (const id of ids){ const p = S.plans.find(x => x.id === id); if (p && tm[id] && tm[id] !== p.start){ p.start = tm[id]; delete S.fired[p.id]; changed = true; } }
+  if (changed){ save(); toast(t("dragDone")); }
+  render();
+}
+document.addEventListener("pointerdown", e => {
+  const slot = e.target.closest && e.target.closest(".slot[data-pid]");
+  if (!slot || slot.classList.contains("lock") || e.target.closest(".shiftbar,.tbtn") || e.button > 0) return;
+  PD.slot = slot; PD.on = false; PD.y0 = e.clientY; clearTimeout(PD.timer);
+  if (e.target.closest(".dragh")){ e.preventDefault(); pdStart(); }
+  else PD.timer = setTimeout(pdStart, 420);
+});
+document.addEventListener("pointermove", e => {
+  if (!PD.slot) return;
+  if (!PD.on){ if (Math.abs(e.clientY - PD.y0) > 8){ clearTimeout(PD.timer); PD.slot = null; } return; }
+  pdMove(e.clientY);
+});
+document.addEventListener("touchmove", e => { if (PD.on) e.preventDefault(); }, {passive: false});
+document.addEventListener("pointerup", pdEnd);
+document.addEventListener("pointercancel", pdEnd);
+document.addEventListener("click", e => { if (PD.eat){ e.preventDefault(); e.stopPropagation(); PD.eat = false; } }, true);
+document.addEventListener("contextmenu", e => { if (PD.on || (PD.slot && e.target.closest(".slot"))) e.preventDefault(); });
+/* v27: change a plan's time by sliding on it (5 min per step) or tapping it for a quick picker */
+const TS = {el: null, id: null, y0: 0, base: 0, d: 0, on: false};
+const TS_STEP = 16;
+document.addEventListener("pointerdown", e => {
+  const b = e.target.closest && e.target.closest(".tbtn"); if (!b || e.button > 0) return;
+  const p = S.plans.find(x => x.id === b.dataset.id); if (!p) return;
+  Object.assign(TS, {el: b, id: p.id, y0: e.clientY, base: toMin(p.start), d: 0, on: false});
+});
+document.addEventListener("pointermove", e => {
+  if (!TS.el) return;
+  const dy = e.clientY - TS.y0;
+  if (!TS.on){ if (Math.abs(dy) < 10) return; TS.on = true; TS.el.classList.add("sliding"); try { navigator.vibrate && navigator.vibrate(10); } catch(x){} }
+  const d = Math.max(-TS.base, Math.min(23*60 + 55 - TS.base, Math.round(dy / TS_STEP) * 5));
+  if (d !== TS.d){ TS.d = d; TS.el.firstChild.nodeValue = fromMin(TS.base + d); const sm = TS.el.querySelector("small"); if (sm) sm.textContent = d ? (d > 0 ? "+" : "−") + Math.abs(d) + t("min") : "±0"; try { navigator.vibrate && navigator.vibrate(4); } catch(x){} }
+});
+document.addEventListener("touchmove", e => { if (TS.on) e.preventDefault(); }, {passive: false});
+function tsEnd(){
+  if (!TS.el) return;
+  const was = TS.on, id = TS.id, d = TS.d;
+  TS.el.classList.remove("sliding"); TS.el = null; TS.on = false;
+  if (was){ PD.eat = true; setTimeout(() => PD.eat = false, 350); if (d) shiftPlan(id, d); else render(); }
+}
+document.addEventListener("pointerup", tsEnd);
+document.addEventListener("pointercancel", tsEnd);
+function timeSheet(id){
+  const p = S.plans.find(x => x.id === id); if (!p) return;
+  const m = toMin(p.start), lo = Math.min(7*60, m), hi = 23*60 + 55;
+  openSheet(`
+    <h2>🕒 ${esc(planName(p))}</h2>
+    <div class="tsbig num"><span id="tsBig">${p.start}</span><small id="tsDiff"></small></div>
+    <input type="range" id="tsRange" class="tsrange" min="${lo}" max="${hi}" step="5" value="${m}" data-base="${m}" aria-label="${t("start")}">
+    <div class="tsq">${[-30, -15, -5, 5, 15, 30].map(d => `<button class="chip" data-act="tsbump" data-d="${d}">${d > 0 ? "+" : "−"}${Math.abs(d)}</button>`).join("")}</div>
+    <button class="chip" data-act="tsnow">⏱ ${t("tsNow")}</button>
+    <button class="chip" data-act="shiftall" aria-pressed="${S.shiftAll !== false}">🔗 ${t("shiftAll")}</button>
+    <button class="btn primary block" data-act="tsok" data-id="${p.id}">${t("save")}</button>
+    <button class="btn ghost block" data-act="close">${t("cancel")}</button>`);
+}
+function tsShow(v){
+  const r = $("#tsRange"); if (!r) return;
+  v = Math.max(+r.min, Math.min(+r.max, v)); r.value = v;
+  const d = v - +r.dataset.base; $("#tsBig").textContent = fromMin(v); $("#tsDiff").textContent = d ? (d > 0 ? " +" : " −") + Math.abs(d) + t("min") : "";
+}
+document.addEventListener("input", e => { if (e.target.id === "tsRange") tsShow(+e.target.value); });
 function viewPlan(){
   const ps = todays(), n = nowMin();
   let prevEnd = -1, html = "";
   for (const p of ps){
     const s = toMin(p.start), e = s + p.dur, f = p.fid ? fac(p.fid) : null;
     const over = s < prevEnd; prevEnd = Math.max(prevEnd, e);
-    const isNow = !p.done && s <= n && n < e;
-    html += `<div class="slot ${p.done?"done":""} ${isNow?"now":""}">
-      <div class="t">${p.start}<small>${p.dur}${t("min")}</small></div>
+    const isNow = !p.done && s <= n && n < e, lock = planLocked(p);
+    html += `<div class="slot ${p.done?"done":""} ${isNow?"now":""} ${lock?"lock":""}" data-pid="${p.id}">
+      ${p.done ? `<div class="t">${p.start}<small>${p.dur}${t("min")}</small></div>` : `<button class="t tbtn" data-act="tpick" data-id="${p.id}" aria-label="${t("tsL")}">${p.start}<small>${p.dur}${t("min")}</small><i class="tgrip" aria-hidden="true">⇅</i></button>`}
       <div class="body"><div class="plancard">
+        ${lock ? `<span class="dragh off" title="${t("dragLock")}">🔒</span>` : `<span class="dragh" aria-hidden="true">⠿</span>`}
         <button class="check" data-act="done" data-id="${p.id}" aria-label="${t("doneN")}" aria-pressed="${!!p.done}">${I.check}</button>
         <button class="txt grow" data-act="editplan" data-id="${p.id}">
           <b style="display:block">${esc(f?fname(f):p.title)}</b>
@@ -2743,19 +2924,19 @@ function viewPlan(){
           ${isNow?`<span class="pill" style="margin-top:4px">${t("nowOn")}</span>`:""}
         </button>
         ${f?`<button class="iconbtn" data-act="navto" data-id="${f.id}" aria-label="${t("navStart")}">${I.nav}</button>`:""}
-      </div>${p.done ? "" : `<div class="shiftbar" role="group" aria-label="${t("shiftL")}"><button data-act="shift" data-id="${p.id}" data-d="-15">−15${t("min")}</button><button data-act="shift" data-id="${p.id}" data-d="-5">−5</button><button data-act="shift" data-id="${p.id}" data-d="5">+5</button><button data-act="shift" data-id="${p.id}" data-d="15">+15${t("min")}</button></div>`}</div></div>`;
+      </div></div></div>`;
   }
   const memo = S.dayMemo[today()+S.park] || "";
+  const wl = wishList(), pf = new Set(ps.map(p => p.fid)), wLeft = wl.filter(w => w.k === "fac" && fac(w.id) && parkOf(fac(w.id)) === S.park && !w.done && !pf.has(w.id)).length;
+  const wHint = wl.length ? `<button class="wleft" data-act="wish"><span>⭐ ${t("wLeft", {n: wLeft})}</span><b>${t("wOpen")}</b></button>` : "";
   return `
   <header class="row"><h1 class="grow">${t("today")}</h1>${sync.on?`<span class="small muted"><i class="syncdot"></i>${t("synced")}</span>`:""}<span class="pill">${S.park.toUpperCase()}</span></header>
+  ${wHint}
   <div class="grid2">
     <button class="btn primary" data-act="newplan">${I.plus}${t("addPlan")}</button>
     <button class="btn" data-act="suggest">${I.spark}${t("suggest")}</button>
   </div>
-  <div class="grid2">
-    <button class="btn" data-act="import">${I.cam}${t("imp")}</button>
-    <button class="btn" data-act="ics">${I.plan}${t("cal")}</button>
-  </div>
+  <button class="btn block" data-act="import">${I.cam}${t("imp")}</button>
   <div class="grid2">
     <button class="btn" data-act="pass">🎟 ${t("passBtn")}</button>
     <button class="btn" data-act="share">👨‍👩‍👧 ${t("share")}</button>
@@ -2765,7 +2946,7 @@ function viewPlan(){
   ${wishCard()}
   ${planWarnBox()}
   <button class="btn" data-act="notifs">${I.bell}${t("nTitle")}</button>
-  ${ps.length ? `<div class="chips shiftopt"><button class="chip" data-act="shiftall" aria-pressed="${S.shiftAll !== false}">🔗 ${t("shiftAll")}</button></div><div class="timeline">${html}</div>` : `<div class="card empty"><h3>${t("noPlan")}</h3><p class="small" style="margin-top:4px">${t("noPlanSub")}</p></div>`}
+  ${ps.length ? `<p class="small muted draghelp">${ps.filter(p => !planLocked(p)).length > 1 ? `⠿ ${t("dragHelp")}<br>` : ""}🕒 ${t("tsHelp")}</p><div class="chips shiftopt"><button class="chip" data-act="shiftall" aria-pressed="${S.shiftAll !== false}">🔗 ${t("shiftAll")}</button></div><div class="timeline">${html}</div>` : `<div class="card empty"><h3>${t("noPlan")}</h3><p class="small" style="margin-top:4px">${t("noPlanSub")}</p></div>`}
   <div class="field"><label for="dayMemo">${t("dayMemo")}</label><textarea id="dayMemo" placeholder="${t("dayMemoPh")}">${esc(memo)}</textarea></div>`;
 }
 
@@ -2793,9 +2974,10 @@ function viewPrefs(){
     <div class="setrow" style="flex-direction:column;align-items:stretch"><b>${t("seasonT")}</b>${seg("season", S.season || "auto", [["auto", t("seasonAuto", {s: t("ss_" + autoSeason())})], ...SEASONS.map(k => [k, t("ss_" + k)]), ["off", t("seasonOff")]])}<p class="small muted">${t("seasonSub")}</p></div>
     <div class="setrow" style="flex-direction:column;align-items:stretch"><b>${t("lookT")}</b><div class="lookgrid">${LOOKS.map(k => `<button class="lookbtn" data-act="look" data-v="${k}" aria-pressed="${(S.look || "none") === k}"><i style="background:${{none:"linear-gradient(135deg,#6d45cf 50%,#0b7f86 50%)", honey:"radial-gradient(circle at 50% 30%,#ffd45a,#d98a00)", classic:"conic-gradient(#d7263d 0 33%,#111 0 66%,#ffc61a 0)", ribbon:"radial-gradient(#fff 2px,transparent 3px) 0 0/8px 8px,#e0468e", ice:"linear-gradient(135deg,#bfe4ff,#7aa8ff)", pirate:"linear-gradient(135deg,#6b4423,#d4a017)", space:"radial-gradient(circle at 30% 30%,#fff 1px,transparent 2px),#2b2b8f", jungle:"linear-gradient(135deg,#2e7d3a,#9ccc65)"}[k]}"></i>${t("lk_" + k)}</button>`).join("")}</div><p class="small muted">${t("lookSub")}</p></div>
     <div class="setrow" style="flex-direction:column;align-items:stretch"><b>${t("motion")}</b>${seg("motion",S.motion,[["full",t("mFull")],["calm",t("mCalm")],["off",t("mOff")]])}<p class="small muted">${t("motionSub")}</p></div>
+    <div class="setrow"><span class="grow"><b>${t("chimeT")}</b><small class="muted" style="display:block;margin-top:2px">${t("chimeS")}</small><button class="chip" style="margin-top:6px" data-act="chimetest">✨ ${t("chimeTry")}</button></span><button class="switch" role="switch" aria-checked="${!S.chimeOff}" data-act="chime" aria-label="${t("chimeT")}"></button></div>
     <div class="setrow" style="flex-direction:column;align-items:stretch"><b>${t("defAlert")}</b>${seg("defalert",String(S.alertDefault),[["0",t("alertNone")],["5",t("before",{n:5})],["10",t("before",{n:10})],["15",t("before",{n:15})],["30",t("before",{n:30})]])}</div>
     <div class="setrow"><button class="btn block" data-act="notifs">${I.bell}${t("nTitle")}</button></div>
-    <div class="setrow" style="flex-direction:column;align-items:stretch"><b><i class="syncdot ${sync.on?"":"off"}"></i>${t("sync")}</b><p class="small muted">${sync.on?t("syncOn"):t("syncOff")}</p></div>
+    ${WEB ? "" : `    <div class="setrow" style="flex-direction:column;align-items:stretch"><b><i class="syncdot ${sync.on?"":"off"}"></i>${t("sync")}</b><p class="small muted">${sync.on?t("syncOn"):t("syncOff")}</p></div>`}
   </section>
   <section class="card" style="display:flex;flex-direction:column;gap:12px">
     <h2>${t("about")}</h2>
@@ -2831,7 +3013,7 @@ function planSheet(p, fid){
       <div class="field"><label for="pAlert">${t("alert")}</label>${alertSel(p?p.alert:S.alertDefault)}</div>
     </div>
     <button class="btn primary block" data-act="saveplan" data-id="${p?p.id:""}" data-fid="${fid||""}">${t("save")}</button>
-    ${editing?`<a class="btn block" style="text-decoration:none" href="${gcalUrl(p)}" target="_blank" rel="noopener">${I.ext}${t("gcal")}</a><button class="btn danger block" data-act="delplan" data-id="${p.id}">${t("del")}</button>`:""}
+    ${editing?`<button class="btn danger block" data-act="delplan" data-id="${p.id}">${t("del")}</button>`:""}
     <button class="btn ghost block" data-act="close">${t("cancel")}</button>`);
 }
 function detailSheet(id){
@@ -2959,6 +3141,10 @@ document.addEventListener("click", e => {
       break;
     case "shiftall": S.shiftAll = S.shiftAll === false; save(); el.setAttribute("aria-pressed", S.shiftAll !== false); break;
     case "shift": shiftPlan(id, +el.dataset.d); break;
+    case "tpick": timeSheet(id); break;
+    case "tsbump": { const r = $("#tsRange"); if (r) tsShow(+r.value + +el.dataset.d); break; }
+    case "tsnow": tsShow(Math.ceil(nowMin() / 5) * 5); break;
+    case "tsok": { const r = $("#tsRange"); const d = r ? +r.value - +r.dataset.base : 0; closeSheet(); if (d) shiftPlan(id, d); break; }
     case "done": { const p=S.plans.find(x=>x.id===id); p.done=!p.done; save(); if (p.done) burstAt(el); render(); break; }
     case "navto": closeSheet(); nav.step = 0; nav.to = id; if (nav.from===id) nav.from = "entrance"; go("nav"); fitRoute(); break;
     case "navnext": { const np=nextPlan(); if(np&&np.fid){ nav.to=np.fid; nav.step=0; render(); fitRoute(); } break; }
@@ -3015,7 +3201,6 @@ document.addEventListener("click", e => {
     case "import": importSheet(); break;
     case "impread": readImport(); break; case "clip": pasteClip(); break;
     case "impadd": addImport(el); break;
-    case "ics": exportIcs(); break;
     case "mksug": {
       const arr = toMin($("#sArr").value||"09:00"), lv = toMin($("#sLv").value||"21:00");
       sugDraft = buildSuggest(arr, lv, +$("#sPer").value);
@@ -3060,6 +3245,8 @@ document.addEventListener("click", e => {
       } catch(_) { toast(t("notifyNg")); }
       break;
     case "replay": intro(()=>{}, true); break;
+    case "chime": S.chimeOff = !S.chimeOff; save(); el.setAttribute("aria-checked", !S.chimeOff); break;
+    case "chimetest": chimeShow(new Date().getHours()); break;
     case "guide": gStep = 0; showGuide(); break;
     case "gnext": if (gStep<2){ gStep++; showGuide(); } else { burstAt(el); endGuide(); } break;
     case "gskip": endGuide(); break;
@@ -3152,7 +3339,6 @@ function notifSheet(){
     <h3>${t("nList")}</h3>
     ${up.length ? `<div class="nlist">${up.map(a=>`<div class="nrow"><b class="num">${a.at}</b><span>${({walk:"🚶 ",pass:"🎟 ",pend:"⌛ "})[a.kind]||"🔔 "}${esc(a.msg)}</span></div>`).join("")}</div>` : `<p class="small muted">${t("nEmpty")}</p>`}
     <p class="notice">${t("nClosed")}</p>
-    <button class="btn block" data-act="ics">${I.plan}${t("nCal")}</button>
     <button class="btn ghost block" data-act="close">${t("cancel")}</button>`);
 }
 
@@ -3234,20 +3420,36 @@ const fx = (() => {
 })();
 
 /* ---------- opening: stars spiral up from the water, the landmark rises, fireworks, title ---------- */
+function orbStar(c, r){
+  c.shadowColor = "rgba(255,220,140,.9)"; c.shadowBlur = r * 1.2; c.fillStyle = "#ffe7a3"; c.beginPath();
+  for (let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+  c.closePath(); c.fill(); c.shadowBlur = 0;
+}
+function orbShip(c, r){
+  c.shadowColor = "rgba(160,225,255,.9)"; c.shadowBlur = r * .9;
+  c.fillStyle = "#f4fbff"; c.beginPath(); c.moveTo(-r, -r * .05); c.lineTo(r, -r * .05); c.lineTo(r * .65, r * .45); c.lineTo(-r * .7, r * .45); c.closePath(); c.fill();
+  c.strokeStyle = "#f4fbff"; c.lineWidth = Math.max(1, r * .09); c.beginPath(); c.moveTo(0, -r * .05); c.lineTo(0, -r * 1.25); c.stroke();
+  c.fillStyle = "#ffe7a3"; c.beginPath(); c.moveTo(r * .08, -r * 1.15); c.lineTo(r * .8, -r * .2); c.lineTo(r * .08, -r * .2); c.closePath(); c.fill();
+  c.fillStyle = "#bfeaff"; c.beginPath(); c.moveTo(-r * .08, -r * .95); c.lineTo(-r * .62, -r * .2); c.lineTo(-r * .08, -r * .2); c.closePath(); c.fill();
+  c.shadowBlur = 0;
+}
 function intro(done, force){
   const el = $("#intro");
   if (S.motion==="off" && !force) return done();
   el.hidden = false; el.classList.remove("out"); $("#introTap").textContent = t("tap"); $("#introT").classList.remove("on");
-  $("#introT").querySelector("span").textContent = t("welcome") + " · " + t("tap");
+  $("#introT").querySelector("span").textContent = t("ipQ");
+  $("#introSkip").textContent = t("ipSkip", {p: t(S.park === "sea" ? "pkSea" : "pkLand")});
+  el.querySelectorAll("[data-ip]").forEach(b => { b.querySelector("small").textContent = t(b.dataset.ip === "sea" ? "seaSub" : "landSub"); b.setAttribute("aria-pressed", b.dataset.ip === S.park); });
   const cv = $("#introCanvas"), c = cv.getContext("2d"), r = devicePixelRatio||1;
   const W = innerWidth, H = innerHeight; cv.width = W*r; cv.height = H*r; c.setTransform(r,0,0,r,0,0);
   const dur = (S.introCount > 0 && !force) ? 2200 : (S.motion==="calm" ? 1600 : 4600), t0 = performance.now(), water = H*.6;
-  const sea = S.park==="sea";
+  let sea = S.park==="sea", chosen = false;
   const sky = Array.from({length:110}, () => ({x:Math.random()*W, y:Math.random()*water*.9, a:Math.random(), s:Math.random()*1.6+.4}));
   const spiral = Array.from({length:90}, (_,i) => ({a: i*.45, d: Math.random()*.35, r: 20+Math.random()*Math.min(W,H)*.32, s: 1+Math.random()*2.2, sp: .7+Math.random()*.6}));
+  const orb = Array.from({length: 7}, (_, i) => ({a: i / 7 * Math.PI * 2, d: .04 + i * .025, z: .85 + (i % 3) * .2}));
   const fw = [];
   let finished = false, fired = 0;
-  const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent((sea?VOLCANO:CASTLE).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));
+  let img = new Image(); const landImg = pk => { const m = new Image(); m.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent((pk === "sea" ? VOLCANO : CASTLE).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')); return m; }; img = landImg(S.park);
   function draw(now){
     const p = Math.min(1, (now - t0)/dur), ease = x => 1 - Math.pow(1-x, 3);
     const g = c.createLinearGradient(0,0,0,H); g.addColorStop(0,"#07061a"); g.addColorStop(.55, sea?"#0f2f57":"#2b1d5c"); g.addColorStop(1, sea?"#0a4a5c":"#122a4a");
@@ -3273,6 +3475,22 @@ function intro(done, force){
       c.globalAlpha = Math.max(0, 1 - q*.8); c.fillStyle = "#ffe7a3"; c.beginPath(); c.arc(sx, sy, s.s, 0, 7); c.fill();
       c.globalAlpha *= .4; c.beginPath(); c.arc(sx, sy, s.s*3, 0, 7); c.fill();
     }
+    // big stars (Land) or ships (Sea) swirling around the landmark
+    for (const o of orb){
+      const q = Math.max(0, p - o.d); if (q <= 0) continue;
+      const turn = o.a + (now - t0) / 900, spin = 1 - .55 * ease(Math.min(1, q / .8));
+      const R = Math.min(W * .46, h * 1.35) * spin, cx = W/2, cy = water - h * .55;
+      const ox = cx + Math.cos(turn) * R, oy = cy + Math.sin(turn) * R * .42 - q * 18;
+      const front = Math.sin(turn) > 0, sz = (sea ? 15 : 11) * k * o.z * (front ? 1.15 : .8);
+      c.globalAlpha = Math.min(1, q * 4) * (front ? 1 : .55);
+      for (let j = 1; j <= 6; j++){ const ta = turn - j * .09; c.globalAlpha *= .8; c.fillStyle = sea ? "#bfeaff" : "#ffe7a3";
+        c.beginPath(); c.arc(cx + Math.cos(ta) * R, cy + Math.sin(ta) * R * .42 - q * 18, 1.6 * k, 0, 7); c.fill(); }
+      c.globalAlpha = Math.min(1, q * 4) * (front ? 1 : .55);
+      c.save(); c.translate(ox, oy);
+      if (sea){ c.scale(Math.cos(turn) > 0 ? -1 : 1, 1); orbShip(c, sz); }
+      else { c.rotate((now - t0) / 500 + o.a); orbStar(c, sz); }
+      c.restore();
+    }
     // fireworks around the top
     if (p > .5 && fired < 6 && now - (draw.lf||0) > 260){ draw.lf = now; fired++;
       const big = fired === 6, shaped = big || fired % 2 === 0;
@@ -3287,10 +3505,17 @@ function intro(done, force){
       for (let i=0;i<10;i++){ c.rotate(Math.PI/5); c.fillStyle = "#fff4c8"; c.beginPath(); c.moveTo(0,0); c.lineTo(-18, -Math.max(W,H)); c.lineTo(18, -Math.max(W,H)); c.fill(); } c.restore(); }
     c.globalAlpha = 1;
     if (p > .55) $("#introT").classList.add("on");
-    if (p < 1 && !finished) requestAnimationFrame(draw); else if (!finished) setTimeout(finish, 500);
+    if (!finished && now - t0 < 40000) requestAnimationFrame(draw);
   }
   function finish(){ if (finished) return; finished = true; S.introCount++; save(); el.classList.add("out"); setTimeout(()=>{ el.hidden = true; done(); }, 600); }
-  el.onclick = finish;
+  el.onclick = e => { if (e.target.closest("[data-ip]")) return; finish(); };
+  el.querySelectorAll("[data-ip]").forEach(b => b.onclick = e => {
+    e.stopPropagation(); if (chosen) return; chosen = true;
+    const pk = b.dataset.ip; el.querySelectorAll("[data-ip]").forEach(x => x.setAttribute("aria-pressed", x === b));
+    try { navigator.vibrate && navigator.vibrate(12); } catch(_){}
+    if (pk !== S.park){ S.park = pk; save(); sea = pk === "sea"; img = landImg(pk); render(); fx.restart(); setTimeout(finish, 900); }
+    else setTimeout(finish, 250);
+  });
   requestAnimationFrame(draw);
 }
 
@@ -3615,26 +3840,6 @@ async function bookImage(){
 /* ---------- calendar ---------- */
 function stamp(date, hm){ return date.replace(/-/g,"") + "T" + hm.replace(":","") + "00"; }
 function planName(p){ const f = p.fid ? fac(p.fid) : null; return f ? fname(f) : p.title; }
-function gcalUrl(p){
-  const end = fromMin(toMin(p.start) + p.dur);
-  const where = p.fid ? `${aname(fac(p.fid).a)} / ${PARK_NAME[p.park]}` : PARK_NAME[p.park];
-  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(planName(p)) + "&dates=" + stamp(p.date,p.start) + "/" + stamp(p.date,end) + "&ctz=Asia/Tokyo&location=" + encodeURIComponent(where) + "&details=" + encodeURIComponent("Magic Park Planner");
-}
-async function exportIcs(){
-  const ps = todays(); if (!ps.length) return toast(t("calNone"));
-  const icsEsc = x => String(x).replace(/[\\,;]/g, m => "\\" + m).replace(/\n/g, "\\n");
-  const now = new Date().toISOString().replace(/[-:]/g,"").slice(0,15) + "Z";
-  const ev = ps.map(p => ["BEGIN:VEVENT", "UID:" + p.id + "@magicparkplanner", "DTSTAMP:" + now,
-    "DTSTART;TZID=Asia/Tokyo:" + stamp(p.date,p.start), "DTEND;TZID=Asia/Tokyo:" + stamp(p.date, fromMin(toMin(p.start)+p.dur)),
-    "SUMMARY:" + icsEsc(planName(p)), "LOCATION:" + icsEsc(p.fid ? aname(fac(p.fid).a) + " / " + PARK_NAME[p.park] : PARK_NAME[p.park]),
-    ...(p.alert ? ["BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:" + icsEsc(planName(p)),"TRIGGER:-PT" + p.alert + "M","END:VALARM"] : []), "END:VEVENT"].join("\r\n"));
-  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Magic Park Planner//JA","CALSCALE:GREGORIAN", ...ev, "END:VCALENDAR"].join("\r\n") + "\r\n";
-  const filename = `magic-park-${today()}-${S.park}.ics`;
-  const dl = window.claude && claude.use ? await claude.use("downloads").catch(()=>null) : null;
-  if (dl){ try { await dl.save({filename, data: new Blob([ics], {type:"text/calendar"})}); toast(t("calDone")); } catch(e){} return; }
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], {type:"text/calendar"})); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast(t("calDone"));
-}
-
 /* ---------- pass timer ---------- */
 function passSheet(){
   const rides = list().filter(f=>f.k==="ride"), n = nowMin(), st = fromMin(Math.ceil((n+30)/5)*5);
@@ -3908,6 +4113,26 @@ async function initSync(){
     }, () => { sync.on = false; });
   } catch(e){}
 }
+
+/* ---------- v29: a little show on the hour (8:00-22:00) while the app is open ---------- */
+const CHIME_MSG = {8:"chm8", 10:"chm10", 12:"chm12", 15:"chm15", 18:"chm18", 20:"chm20", 22:"chm22"};
+function chimeCheck(){
+  const d = new Date(), h = d.getHours(), key = today() + "-" + h;
+  if (d.getMinutes() !== 0 || h < 8 || h > 22 || S.chimeOff || S.motion === "off" || document.hidden || S.lastChime === key) return;
+  S.lastChime = key; save(); chimeShow(h);
+}
+function chimeShow(h){
+  const sea = S.park === "sea", el = document.createElement("div");
+  el.className = "chime " + (sea ? "sea" : "land");
+  const parts = Array.from({length: 26}, (_, i) => { const a = i / 26 * 360, r = 34 + (i % 4) * 9;
+    return `<i style="--a:${a}deg;--r:${r}vmin;--d:${(i % 5) * .06}s;--s:${.7 + (i % 3) * .35}">${sea ? (i % 3 ? "✦" : "⛵") : (i % 3 ? "✦" : "★")}</i>`; }).join("");
+  el.innerHTML = `<div class="chring"></div>${parts}<div class="chtx"><b>${pad(h)}:00</b><span>${esc(t(CHIME_MSG[h] || "chmAny"))}</span></div>`;
+  el.onclick = () => el.remove();
+  document.body.appendChild(el);
+  try { navigator.vibrate && navigator.vibrate([20, 60, 20]); } catch(_){}
+  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 600); }, S.motion === "calm" ? 2200 : 3400);
+}
+setInterval(chimeCheck, 10000);
 
 /* ---------- boot ---------- */
 initAI();

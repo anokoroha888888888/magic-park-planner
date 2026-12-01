@@ -399,6 +399,29 @@ body.pdrag{cursor:grabbing}body.pdrag .slot:not(.dragging){transition:transform 
 .wgh{margin:12px 0 4px;font-weight:700;color:var(--muted)}.pill.wpin{margin-left:6px;font-size:11px;vertical-align:middle}.wpin+small{display:block}
 .wleft{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;box-sizing:border-box;padding:10px 14px;margin:0 0 12px;border-radius:14px;border:1.5px dashed var(--line);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}.wleft b{white-space:nowrap;color:var(--accent)}
 .sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto}
+.bigal{position:fixed;inset:0;z-index:90;display:flex;justify-content:center;pointer-events:none;--als:1.2}
+.bigal.sz-m{--als:1}.bigal.sz-xl{--als:1.45}
+.bigal.big{align-items:center;padding:20px;background:rgba(8,6,24,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);pointer-events:auto;animation:fadeIn .25s ease}
+.bigal.banner{align-items:flex-start;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 0}
+.bigal.out{opacity:0;transition:opacity .3s}
+.bigal .alcard{pointer-events:auto;width:100%;max-width:440px;box-sizing:border-box;background:var(--surface);color:var(--ink);border:3px solid var(--accent);border-radius:26px;box-shadow:0 20px 60px rgba(0,0,0,.45),0 0 0 6px var(--accent-soft);text-align:center}
+.bigal.big .alcard{padding:26px 20px 20px;animation:alPop .5s cubic-bezier(.2,1.5,.4,1)}
+.bigal.banner .alcard{display:flex;align-items:center;gap:12px;padding:12px 14px;text-align:left;border-radius:20px;animation:alDrop .45s cubic-bezier(.2,1.3,.4,1);flex-wrap:wrap}
+.bigal .alic{position:relative;width:calc(96px * var(--als));height:calc(96px * var(--als));margin:0 auto 10px;display:flex;align-items:center;justify-content:center}
+.bigal .alic span{position:relative;font-size:calc(52px * var(--als));animation:alRing 1s ease-in-out infinite}
+.bigal .alic i{position:absolute;inset:0;border-radius:50%;border:3px solid var(--accent);animation:alWave 1.6s ease-out infinite}
+.bigal .alic i+i{animation-delay:.8s}
+.bigal.banner .alic{width:calc(48px * var(--als));height:calc(48px * var(--als));margin:0;flex:none}.bigal.banner .alic span{font-size:calc(28px * var(--als))}
+.bigal .altx small{display:block;font-weight:800;color:var(--accent);font-size:calc(13px * var(--als));letter-spacing:.04em}
+.bigal .altx b{display:block;margin-top:6px;font-size:calc(20px * var(--als));line-height:1.4}
+.bigal.banner .altx{flex:1;min-width:0}.bigal.banner .altx b{font-size:calc(16px * var(--als));margin-top:2px}
+.bigal .albtns{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+.bigal .albtns .btn{min-height:calc(48px * var(--als));font-size:calc(16px * var(--als))}
+.bigal.banner .albtns{flex-direction:row;margin-top:0;width:100%;justify-content:flex-end}.bigal.banner .albtns .btn{min-height:40px;font-size:14px;padding:0 14px}
+@keyframes alPop{from{transform:scale(.6);opacity:0}}
+@keyframes alDrop{from{transform:translateY(-120%)}}
+@keyframes alRing{0%,100%{transform:rotate(0)}15%{transform:rotate(-16deg)}30%{transform:rotate(14deg)}45%{transform:rotate(-10deg)}60%{transform:rotate(6deg)}75%{transform:rotate(0)}}
+@keyframes alWave{from{transform:scale(.7);opacity:.9}to{transform:scale(1.6);opacity:0}}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;max-width:calc(100% - 32px);box-sizing:border-box;box-shadow:var(--shadow);transform:translateX(-50%);animation:toastIn .45s cubic-bezier(.3,1.5,.5,1)}
 @keyframes toastIn{from{transform:translate(-50%,30px) scale(.8);opacity:0}}
 .guide{position:fixed;inset:0;z-index:50;background:rgba(10,8,24,.6);display:grid;place-items:center;padding:16px;animation:fadeIn .3s}
@@ -1118,6 +1141,12 @@ Object.assign(T.ja, {
   wMemo:"その他（アプリにないもの）", wMemoName:"メモ", wMemoHelp:"アプリのデータに見つからなかった行です。名前の打ちまちがいなら ✎ で選び直せます。", wSumM:" · その他 {m}",
   wHome:"乗りたい・食べたいメモを貼るだけ。地図と予定に使えます",
   wGroupHelp:"「絶叫系」「DPA」「シングルライダー」「子ども向け」「屋内」「お気に入り」と書くと、今いるパークの当てはまるものを全部拾います。1行に「、」で並べてもOKです。",
+  alK_alert:"まもなく予定の時間", alK_walk:"そろそろ出発", alK_pass:"パスの時間", alK_pend:"お知らせ", alK_test:"テスト",
+  alSnooze:"5分後にもう一度", alSnoozed:"5分後にもう一度お知らせします", alOk:"OK",
+  alLookT:"お知らせの見た目", alStyleT:"出し方", alBig:"大きく", alBanner:"バナー", alSmall:"小さく",
+  alStyle_big:"画面の真ん中に大きく出ます。OKを押すまで消えません。", alStyle_banner:"画面の上に出て、9秒ほどで消えます。", alStyle_small:"画面の下に一言だけ出ます。",
+  alSizeT:"文字の大きさ", alM:"ふつう", alL:"大きめ", alXL:"特大",
+  alSound:"音", alSoundS:"お知らせのときにチャイムを鳴らします（マナーモードでは鳴らないことがあります）", alVib:"振動", alVibS:"お知らせのときにスマホを震わせます（iPhoneのブラウザは非対応）",
   ipQ:"行くパークをタップしてください", pkLand:"ランド", pkSea:"シー", ipSkip:"画面のほかの所をタップすると、前回の{p}で開きます",
   chimeT:"時報の演出", chimeS:"アプリを開いているとき、毎時ちょうど（8時〜22時）に画面いっぱいの演出が出ます", chimeTry:"試してみる",
   chm8:"おはようございます。今日も楽しい一日を", chm10:"10時になりました。水分補給も忘れずに", chm12:"お昼の時間です。ご飯はどこにしますか？", chm15:"ひと休みしませんか？おやつの時間です",
@@ -1233,6 +1262,12 @@ Object.assign(T.en, {
   wMemo:"Other (not in the app)", wMemoName:"Note", wMemoHelp:"These lines weren't found in the app's data. If a name is misspelt, tap ✎ to pick the right one.", wSumM:" · Other {m}",
   wHome:"Paste your ride & food notes. Used on the map and in plans",
   wGroupHelp:"Write \"thrill\", \"DPA\", \"single rider\", \"kids\", \"indoor\" or \"favorites\" to pick every match in this park. Several items on one line separated by commas work too.",
+  alK_alert:"Coming up", alK_walk:"Time to head off", alK_pass:"Pass time", alK_pend:"Reminder", alK_test:"Test",
+  alSnooze:"Remind me in 5 min", alSnoozed:"I'll remind you again in 5 minutes", alOk:"OK",
+  alLookT:"How alerts look", alStyleT:"Style", alBig:"Big", alBanner:"Banner", alSmall:"Small",
+  alStyle_big:"Shown large in the middle of the screen until you tap OK.", alStyle_banner:"Shown at the top for about 9 seconds.", alStyle_small:"A short line at the bottom.",
+  alSizeT:"Text size", alM:"Normal", alL:"Large", alXL:"Extra large",
+  alSound:"Sound", alSoundS:"Plays a chime with each alert (may stay silent in silent mode)", alVib:"Vibration", alVibS:"Vibrates with each alert (not supported in iPhone browsers)",
   ipQ:"Tap the park you're visiting", pkLand:"Disneyland", pkSea:"DisneySea", ipSkip:"Tap anywhere else to open {p} like last time",
   chimeT:"Hourly moment", chimeS:"While the app is open, a full-screen moment plays on the hour (8:00-22:00)", chimeTry:"Try it",
   chm8:"Good morning. Have a magical day", chm10:"It's 10:00. Remember to drink some water", chm12:"Lunch time. Where will you eat?", chm15:"Time for a break and a snack?",
@@ -3260,7 +3295,11 @@ document.addEventListener("click", e => {
     case "share": shareSheet(); break;
     case "sharego": navigator.share({title:"Magic Park Planner", text:shareText}).catch(()=>{}); break;
     case "sharecopy": copyText(shareText); break;
-    case "ntest": fireAlert(t("nTestMsg"), "test"); break;
+    case "ntest": closeSheet(); setTimeout(() => fireAlert(t("nTestMsg"), "test"), 300); break;
+    case "alstyle": S.alertLook = Object.assign(alLook(), {style: el.dataset.v}); save(); notifSheet(); break;
+    case "alsize": S.alertLook = Object.assign(alLook(), {size: el.dataset.v}); save(); notifSheet(); break;
+    case "alsound": S.alertLook = Object.assign(alLook(), {sound: !alLook().sound}); save(); if (alLook().sound) alSound(); notifSheet(); break;
+    case "alvib": S.alertLook = Object.assign(alLook(), {vib: !alLook().vib}); save(); notifSheet(); break;
     case "walkalert": S.walkAlert = S.walkAlert===false; save(); notifSheet(); break;
     case "notify":
       try {
@@ -3330,21 +3369,62 @@ function allAlerts(){
 }
 const alertText = (a, n) => a.kind==="pass" ? t("passMsg") : a.kind==="pend" ? t("pendMsg",{n:a.name}) : a.kind==="walk" ? t("walkMsg",{n:a.name, w:a.w}) : t("alertMsg",{n:a.name, t: a.s>n ? t("inMin",{n:a.s-n}) : t("soon")});
 function upcomingAlerts(){ const n = nowMin(); return allAlerts().filter(a=>a.m>=n && !S.fired[a.key]).map(a=>({...a, at: fromMin(Math.max(0,a.m)), msg: a.kind==="alert" ? t("alertMsg",{n:a.name, t:t("inMin",{n:a.s-a.m})}) : alertText(a, n)})); }
-function fireAlert(msg, key){
-  toast(msg); sparkle(innerWidth/2, innerHeight-120, 14, 90);
-  try { navigator.vibrate && navigator.vibrate([180, 90, 180]); } catch(_){}
+/* v31: alerts you can't miss. Look (big / banner / small), text size, sound and vibration are set in the notification screen. */
+const alLook = () => Object.assign({style: "big", size: "l", sound: true, vib: true}, S.alertLook || {});
+const AL_ICON = {alert: "🔔", walk: "🚶", pass: "🎟", pend: "⌛", test: "🔔"};
+function alSound(){
+  try {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    const ac = alSound.ac || (alSound.ac = new C()); if (ac.state === "suspended") ac.resume();
+    [[880, 0], [1175, .16], [1568, .32], [1175, .62], [1568, .78]].forEach(([f, t0]) => {
+      const o = ac.createOscillator(), g = ac.createGain(), at = ac.currentTime + t0;
+      o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.22, at + .02); g.gain.exponentialRampToValueAtTime(.001, at + .5);
+      o.connect(g); g.connect(ac.destination); o.start(at); o.stop(at + .55);
+    });
+  } catch(_){}
+}
+document.addEventListener("pointerdown", () => { try { if (alSound.ac && alSound.ac.state === "suspended") alSound.ac.resume(); } catch(_){} }, {passive: true});
+function fireAlert(msg, key, a){
+  const L = alLook(), kind = (a && a.kind) || (key === "test" ? "test" : "alert");
+  const plan = a ? S.plans.find(p => a.key === p.id || a.key === p.id + "w") : null;
+  if (L.sound) alSound();
+  if (L.vib){ try { navigator.vibrate && navigator.vibrate(L.style === "big" ? [300, 120, 300, 120, 600] : [180, 90, 180]); } catch(_){} }
+  if (L.style === "small"){ toast(msg); sparkle(innerWidth/2, innerHeight-120, 14, 90); }
+  else alShow(msg, kind, plan, L);
   (async () => { try {
     if (!("Notification" in window) || Notification.permission!=="granted") return;
+    const opt = {body: msg, tag: key, icon: "icons/icon-192.png", badge: "icons/icon-192.png", renotify: true, requireInteraction: L.style === "big", vibrate: L.vib ? [300, 120, 300] : undefined};
     const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
-    if (reg) return reg.showNotification("Magic Park Planner", {body: msg, tag: key, icon: "icons/icon-192.png"});
-    new Notification("Magic Park Planner", {body: msg, tag: key});
+    if (reg) return reg.showNotification(AL_ICON[kind] + " Magic Park Planner", opt);
+    new Notification(AL_ICON[kind] + " Magic Park Planner", opt);
   } catch(_){} })();
+}
+function alShow(msg, kind, plan, L){
+  document.querySelectorAll(".bigal").forEach(x => x.remove());
+  const el = document.createElement("div"), big = L.style === "big", f = plan && plan.fid ? fac(plan.fid) : null;
+  el.className = "bigal " + (big ? "big" : "banner") + " sz-" + L.size + " " + (S.park === "sea" ? "sea" : "land");
+  el.setAttribute("role", "alertdialog"); el.setAttribute("aria-live", "assertive");
+  el.innerHTML = `<div class="alcard">
+    <div class="alic"><i></i><i></i><span>${AL_ICON[kind] || "🔔"}</span></div>
+    <div class="altx"><small>${t("alK_" + kind)} · ${fromMin(nowMin())}</small><b>${esc(msg)}</b></div>
+    <div class="albtns">${f ? `<button class="btn primary" data-al="nav" data-id="${f.id}">${I.nav}${t("navStart")}</button>` : ""}${plan ? `<button class="btn" data-al="snooze">⏰ ${t("alSnooze")}</button>` : ""}<button class="btn ${f ? "ghost" : "primary"}" data-al="ok">${t("alOk")}</button></div>
+  </div>`;
+  const close = () => { el.classList.add("out"); setTimeout(() => el.remove(), 350); };
+  el.addEventListener("click", e => {
+    const b = e.target.closest("[data-al]"); if (!b){ if (!big || e.target === el) close(); return; }
+    e.stopPropagation(); close();
+    if (b.dataset.al === "nav"){ nav.step = 0; nav.to = b.dataset.id; if (nav.from === nav.to) nav.from = "entrance"; go("nav"); fitRoute(); }
+    if (b.dataset.al === "snooze"){ toast(t("alSnoozed")); setTimeout(() => fireAlert(msg, "snooze" + Date.now(), {kind, key: plan.id}), 5 * 60000); }
+  });
+  document.body.appendChild(el);
+  if (big){ const r = el.querySelector(".alic").getBoundingClientRect(); sparkle(r.left + r.width/2, r.top + r.height/2, 26, 160); }
+  setTimeout(() => el.isConnected && close(), big ? 90000 : 9000);
 }
 function checkAlerts(){
   const n = nowMin();
   for (const a of allAlerts()){
     if (S.fired[a.key] || n < a.m || n >= a.end) continue;
-    S.fired[a.key] = 1; save(); fireAlert(alertText(a, n), a.key);
+    S.fired[a.key] = 1; save(); fireAlert(alertText(a, n), a.key, a);
   }
   refreshNow();
 }
@@ -3358,6 +3438,11 @@ function notifSheet(){
     <div class="nstat ${perm==="granted"?"ok":""}"><b>${perm==="granted"?"✅ "+t("nOn"):perm==="denied"?t("nDenied"):perm==="none"?t("nNone"):t("nOffS")}</b></div>
     ${perm==="default"?`<button class="btn primary block" data-act="notify">${I.bell}${t("notify")}</button>`:""}
     <button class="btn block" data-act="ntest">${I.bell}${t("nTest")}</button>
+    <h3>${t("alLookT")}</h3>
+    <div class="setrow" style="flex-direction:column;align-items:stretch"><b>${t("alStyleT")}</b>${seg("alstyle", alLook().style, [["big", "🔔 " + t("alBig")], ["banner", "▭ " + t("alBanner")], ["small", "· " + t("alSmall")]])}<small class="muted">${t("alStyle_" + alLook().style)}</small></div>
+    <div class="setrow" style="flex-direction:column;align-items:stretch"><b>${t("alSizeT")}</b>${seg("alsize", alLook().size, [["m", t("alM")], ["l", t("alL")], ["xl", t("alXL")]])}</div>
+    <div class="setrow"><span class="grow"><b>🔊 ${t("alSound")}</b><small class="muted" style="display:block;margin-top:2px">${t("alSoundS")}</small></span><button class="switch" role="switch" aria-checked="${alLook().sound}" data-act="alsound" aria-label="${t("alSound")}"></button></div>
+    <div class="setrow"><span class="grow"><b>📳 ${t("alVib")}</b><small class="muted" style="display:block;margin-top:2px">${t("alVibS")}</small></span><button class="switch" role="switch" aria-checked="${alLook().vib}" data-act="alvib" aria-label="${t("alVib")}"></button></div>
     <div class="setrow" style="flex-direction:column;align-items:stretch"><b>${t("defAlert")}</b>${seg("defalert",String(S.alertDefault),[["0",t("alertNone")],["5",t("before",{n:5})],["10",t("before",{n:10})],["15",t("before",{n:15})],["30",t("before",{n:30})]])}</div>
     <div class="setrow"><span class="grow"><b>${t("nWalk")}</b><small class="muted" style="display:block;margin-top:2px">${t("nWalkSub")}</small></span><button class="switch" role="switch" aria-checked="${S.walkAlert!==false}" data-act="walkalert" aria-label="${t("nWalk")}"></button></div>
     <h3>${t("nList")}</h3>
